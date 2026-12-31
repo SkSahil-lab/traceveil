@@ -1,4 +1,5 @@
 import { createAuth } from "./auth";
+import { handleTenant } from "./tenant";
 
 export interface Env {
   DB?: D1Database;
@@ -29,6 +30,13 @@ export default {
         return unavailable();
       }
       return createAuth(env).handler(request);
+    }
+
+    if (url.pathname === "/api/orgs" || url.pathname.startsWith("/api/orgs/")) {
+      if (!env.DB || !env.BETTER_AUTH_SECRET || !env.BETTER_AUTH_URL) {
+        return unavailable();
+      }
+      return handleTenant(request, env);
     }
 
     return new Response("Not found", { status: 404 });
